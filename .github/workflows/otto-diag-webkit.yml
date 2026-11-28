@@ -1,0 +1,17 @@
+# OTTO: diagnostic WebKit pentru atingerile de pe /culori (28.11.2026). Doar pagini publice, nimic trimis.
+name: otto-diag-webkit
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.58.0 && python -m playwright install --with-deps webkit chromium
+      - run: python otto-diag/tap_webkit.py | tee diag.json
+      - uses: actions/upload-artifact@v4
+        with: { name: otto-diag, path: diag.json, retention-days: 7 }
