@@ -1,0 +1,23 @@
+# OTTO: diagnostic WebKit pentru formularul de cote pe iPad/iPhone (29.11.2026). Doar pagini publice, nimic trimis.
+name: otto-diag-nav
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.58.0 && python -m playwright install --with-deps webkit chromium
+      - run: python otto-diag/nav_webkit.py | tee diag-nav.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: otto-diag-nav
+          retention-days: 7
+          path: |
+            diag-nav.json
+            diag-*.png
